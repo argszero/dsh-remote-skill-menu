@@ -1,0 +1,23 @@
+# The @argszero/dsh-remote-skill-menu bundle patch.
+#
+# The model-facing skill catalog reads project skills on the execution host a
+# Session selected (`tool-skill/src/index.ts:103-115` passes `host` and
+# `hostIsOnlyMachine` to the skill registry). The web `/` skill menu reads the
+# same registry through the Host Remote `sessionSkillCatalog.list`, which does
+# not pass the selected host (`packages/api/session-controller/src/skill-catalog.ts:78`),
+# so on a Windows host with a remote Linux execution host the menu lists only
+# local project skills. The web client's per-session catalog cache also never
+# invalidates when a session switches hosts.
+#
+# Mounted, this plugin:
+#   - shadows the Remote `list` method on the sessionSkillCatalog instance so
+#     a Session with a selected execution host reads that host's project skills;
+#   - re-announces the session's composition when a `workspace-root/change`
+#     moves its tool calls to another host, so the client drops its cached
+#     skill catalog and fetches again.
+#
+# To turn one half off, set `hostLookup: false` or `invalidateCache: false`.
+
+- insert:
+    - id: remote-skill-menu
+      name: '@argszero/dsh-remote-skill-menu'
